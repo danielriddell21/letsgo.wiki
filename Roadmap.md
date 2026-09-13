@@ -35,16 +35,22 @@ no Dockerfile. The image digest goes in the manifest, so `verify` covers it
 exactly as it covers an archive. This reverses a non-goal, which is explained in
 [Design](Design).
 
-**M5 · Later, if warranted**
-`letsgo yank` — automating Go's `retract` directive, including the part people
-get wrong, that a retraction only takes effect once published in a *later* tag.
-SBOM. An embeddable `selfupdate` package so any binary released with letsgo gets
-verified self-update for free.
+**M5 · Shipped**
+[`letsgo yank`](Commands) — automating Go's `retract` directive, including the
+part people get wrong, that a retraction only takes effect once published in a
+*later* tag. A reproducible CycloneDX [SBOM](Publishing). An embeddable
+[`selfupdate`](Self-update) package, so any binary released with letsgo gets
+verified self-update for free — and `letsgo update`, which is that package
+pointed at letsgo.
 
-Not here: GitLab, Gitea, and a reusable GitHub Action. The forge interface exists
-so a second forge is an addition rather than a rewrite, and the Action is
-packaging rather than tooling — it belongs in its own repository, versioned
-separately from the binary it runs.
+**Also shipped:** a [reusable GitHub Action](GitHub-Action). It was listed here
+as out of scope, which was about *this repository* rather than about the idea:
+the Action is packaging rather than tooling, so it lives in
+[its own repository](https://github.com/danielriddell21/letsgo-action),
+versioned separately from the binary it runs.
+
+Still not here: GitLab and Gitea. The forge interface exists so a second forge
+is an addition rather than a rewrite, but nothing has been built against it yet.
 
 ## Questions still open
 

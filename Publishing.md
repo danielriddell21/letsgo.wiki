@@ -93,6 +93,14 @@ at all. A base named by tag works and warns — the digest it resolved to is
 recorded in the manifest either way, so the release always says what it actually
 built on.
 
+## SBOM
+
+Every release publishes a CycloneDX 1.6 document, `sbom.cdx.json`, describing the module graph the release was built from. It is written by hand rather than by a generator: the schema is small, the module graph is already known exactly, and the alternative is taking a dependency for a tool whose whole job is to say which dependencies a release has.
+
+**It is reproducible, which generated SBOMs usually are not.** The conventional ones stamp a wall-clock timestamp and a random serial number into every run, so two SBOMs for the same commit differ and neither can be checked against the other. Here the timestamp is the commit time and the serial number is derived from the module, version and commit — so the file is byte-identical for the same reason the binaries are, and [`letsgo verify`](Reproducibility) covers it through `SHA256SUMS`.
+
+The SBOM and the release manifest take their artifact digests from the same place. There is exactly one record of what a release contains, and both files are views of it.
+
 ## In CI
 
 ```yaml
@@ -121,6 +129,9 @@ jobs:
 
 A shallow clone is fine. If the changelog needs history we don't have, we fall
 back to the GitHub compare API instead of failing.
+
+There is also a packaged action that installs letsgo and runs it, so the two
+`run` steps above become one `uses` — see [GitHub Action](GitHub-Action).
 
 The same `GITHUB_TOKEN` authenticates the image push to `ghcr.io`, so there is no
 second credential to configure. A Homebrew tap is the exception: a workflow token

@@ -20,10 +20,12 @@ snap or a dozen package managers, use GoReleaser for that repo.
 
 | Page | Description |
 |---|---|
-| [Commands](Commands) | The eight verbs, and what each one is for |
+| [Commands](Commands) | Every verb, and what each one is for |
 | [Configuration](Configuration) | Zero config, `letsgo.mod`, and the derived defaults |
 | [Reproducibility](Reproducibility) | Why builds are deterministic, and how `verify` uses it |
-| [Publishing](Publishing) | `install.sh`, Homebrew taps and container images |
+| [Publishing](Publishing) | `install.sh`, Homebrew taps, container images and the SBOM |
+| [GitHub Action](GitHub-Action) | Running letsgo on a runner, and why the version is pinned |
+| [Self-update](Self-update) | Verified self-update for any binary letsgo released |
 | [Migrating from GoReleaser](Migrating-from-GoReleaser) | What to delete, what to keep, what to expect |
 | [Design](Design) | The full rationale, including the alternatives rejected |
 | [Roadmap](Roadmap) | Milestones, open questions, and how this should change |
@@ -47,3 +49,4 @@ substituted archive. See [Publishing](Publishing).
 
 - [GitHub](https://github.com/danielriddell21/letsgo)
 - [Releases](https://github.com/danielriddell21/letsgo/releases)
+- [letsgo-action](https://github.com/danielriddell21/letsgo-action)

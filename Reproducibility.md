@@ -11,6 +11,9 @@ Everything interesting downstream depends on it:
 - A re-run of `release` can ask "is this already uploaded and correct?" and
   recompute the answer from content, rather than trusting bookkeeping.
 - A container image digest is reproducible for the same reason the archives are.
+- The CycloneDX SBOM is byte-identical between runs, because its timestamp is
+  the commit time and its serial number is derived from the module, version and
+  commit rather than generated fresh. See [Publishing](Publishing).
 
 ## How it is proven
 

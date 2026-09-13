@@ -7,7 +7,9 @@ letsgo release [--draft] [-o dir]      build and publish, resumably
 letsgo release --snapshot              rehearse a release without publishing
 letsgo verify [tag]                    rebuild a published release and compare it
 letsgo diff <from> [to]                compare two releases: size, dependencies, API
+letsgo yank <tag> [--reason "..."]     retract a release, including the go.mod directive
 letsgo tag [--major|--minor|--patch]   work out the next version and tag it
+letsgo update [--check]                update letsgo itself, verified against its manifest
 letsgo fmt [file]                      format letsgo.mod
 letsgo version                         print the version (also --version)
 ```
@@ -155,3 +157,62 @@ just ran do to the binary" is the same command.
 
 The toolchain line is printed last and is often the answer: a compiler change
 moves every target at once, which no dependency accounts for.
+
+## yank
+
+Retracts a published release. It does four things, and the order matters less
+than the fact that none of them is "delete it":
+
+1. Marks the GitHub release as a prerelease, and says so at the top of its
+   description. **Not deleted** — deleting would break every checksum anybody
+   recorded, and the module proxy has the module regardless.
+2. Adds a `retract` directive to `go.mod`, carrying `--reason` as the text
+   `go list -m -retracted` shows to anyone about to depend on it.
+3. Rolls the Homebrew formula back to the previous release, regenerating it
+   from that release's manifest. `--keep-tap` leaves it pointing at the
+   retracted one.
+4. Tells you the version the retraction has to be published in.
+
+That last step is the part people get wrong. **A `retract` directive only takes
+effect once it is published in a *later* tag** — the directive lives in
+`go.mod`, and `go.mod` is only visible to the toolchain through a version that
+carries it. Retracting `v1.2.3` and stopping there leaves the retraction in a
+release nobody will fetch, so `yank` works out the patch bump you need and
+names it.
+
+| Flag | Description |
+|---|---|
+| `--reason "..."` | Why the release should not be used; shown by `go list -m -retracted` |
+| `--yes` | Retract without asking |
+| `--keep-tap` | Leave the Homebrew formula pointing at the retracted release |
+| `--token` | Forge token (default: `$GITHUB_TOKEN` or `$GH_TOKEN`) |
+
+```sh
+letsgo yank v1.2.3 --reason "publishes the wrong binary on darwin/arm64"
+```
+
+Retracting the first release of a module leaves the formula alone — there is
+nothing to roll back to.
+
+## update
+
+Updates letsgo itself, checking what it downloads against the release manifest:
+the archive against its recorded digest, and then the extracted binary against
+its own. Both digests were fixed by the build that published them.
+
+| Flag | Description |
+|---|---|
+| `--check` | Report whether a newer release exists, and change nothing |
+| `--yes` | Install without asking |
+| `--token` | Forge token (default: `$GITHUB_TOKEN` or `$GH_TOKEN`) |
+
+```sh
+letsgo update --check
+letsgo update
+```
+
+The repository it updates from is hard-coded. An updater that takes its source
+from a flag is an updater that can be pointed at somebody else's binary.
+
+The same machinery is available to your own programs — see
+[Self-update](Self-update).

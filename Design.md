@@ -86,7 +86,7 @@ archives. In GoReleaser these are reachable but opt-in, and even with
 `mod_timestamp` set, gzip headers remain non-deterministic.
 
 **5. Just smaller.** *(the weak category)*
-Eight verbs, a ten-line config, three dependencies. **This is not a reason to
+Nine verbs, a ten-line config, no dependencies. **This is not a reason to
 switch.** "Smaller" is a pleasant property of a tool you already chose for
 other reasons. If categories 1 through 4 do not land, this one will not carry
 the argument.
@@ -133,7 +133,7 @@ path on top of it.
    and `plan` always reports which gates ran and which were skipped. A tool
    that blocks your release with no escape hatch is a tool you stop using; a
    tool that lets you skip checks silently is one you stop trusting.
-6. **Small.** Eight verbs, three direct dependencies, one static binary.
+6. **Small.** Nine verbs, no direct dependencies, one static binary.
 7. **Go-only is a feature.** We assume the toolchain, the module graph, the
    vulnerability database, and the conventions. That assumption is where all
    the leverage is.
@@ -196,6 +196,7 @@ letsgo verify [tag]         rebuild from source, compare against published diges
 letsgo tag                  work out the next version from the API and the commits
 letsgo diff <tag> <tag>     size, dependency, and API deltas between two releases
 letsgo yank <tag>           retract a bad release, including the go.mod directive
+letsgo update               update letsgo itself, verified against its manifest
 ```
 
 Plus `letsgo fmt` (formats the config) and `letsgo version`.
@@ -737,7 +738,7 @@ internal/plan/         orchestration, the release gate, and the plan report
 internal/repro/        the cross-machine determinism suite, driving the real pipeline
 ```
 
-Still to come: `internal/yank/`, the retraction workflow.
+`internal/yank/`, the retraction workflow, has since been added — see [Commands](Commands).
 
 ### Dependency budget: zero direct dependencies
 
