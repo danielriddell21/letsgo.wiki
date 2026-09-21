@@ -24,6 +24,7 @@ snap or a dozen package managers, use GoReleaser for that repo.
 | [Configuration](Configuration) | Zero config, `letsgo.mod`, and the derived defaults |
 | [Reproducibility](Reproducibility) | Why builds are deterministic, and how `verify` uses it |
 | [Publishing](Publishing) | `install.sh`, Homebrew taps, container images and the SBOM |
+| [Plugins](Plugins) | The external programs a release can call, and why each is pinned |
 | [GitHub Action](GitHub-Action) | Running letsgo on a runner, and why the version is pinned |
 | [Self-update](Self-update) | Verified self-update for any binary letsgo released |
 | [Migrating from GoReleaser](Migrating-from-GoReleaser) | What to delete, what to keep, what to expect |
@@ -50,3 +51,4 @@ substituted archive. See [Publishing](Publishing).
 - [GitHub](https://github.com/danielriddell21/letsgo)
 - [Releases](https://github.com/danielriddell21/letsgo/releases)
 - [letsgo-action](https://github.com/danielriddell21/letsgo-action)
+- [letsgo-plugins](https://github.com/danielriddell21/letsgo-plugins)

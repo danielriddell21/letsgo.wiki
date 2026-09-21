@@ -32,7 +32,7 @@ A shallow clone is fine. letsgo falls back to the GitHub compare API when the ch
 
 | Input | Default | Description |
 |---|---|---|
-| `version` | a pinned tag | The letsgo release to install, or `latest` |
+| `version` | `latest` | The letsgo release to install, or a tag such as `v0.8.0` |
 | `command` | `release` | `release`, `plan`, `build`, `verify`, `diff`, `tag`, `yank`, or empty to install only |
 | `args` | `""` | Extra arguments, split on whitespace |
 | `working-directory` | `.` | Where to run |
@@ -75,9 +75,19 @@ Outputs come from the manifest rather than from parsing stdout — it is the fil
       - run: letsgo plan && letsgo build
 ```
 
-## Why the version is pinned
+## Pinning the version
 
-letsgo decides the archive layout and the linker flags, so it is a build input like the compiler. **A release built by a version you did not choose is a release you cannot reproduce.** `version: latest` is available and is the wrong default. Bump the pin deliberately — Dependabot offers it when you pin the action by tag.
+The default is `latest`, because the alternative was a release of the action every time letsgo published one — and an action whose only change is a version number teaches everyone to ignore its releases.
+
+That default is a convenience, not a guarantee. letsgo decides the archive layout and the linker flags, so it is a build input exactly as the compiler is, and **a release built by a version you did not choose is a release you cannot reproduce.** A repository that cares about that pins the tag:
+
+```yaml
+      - uses: danielriddell21/letsgo-action@v1
+        with:
+          version: v0.8.0
+```
+
+Bump that pin deliberately. `letsgo verify` replays a release from the manifest, which records the version that built it, so a release stays checkable either way — pinning is what makes the *next* one come out the same.
 
 ## How letsgo is installed
 

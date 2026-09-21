@@ -10,6 +10,8 @@ letsgo diff <from> [to]                compare two releases: size, dependencies,
 letsgo yank <tag> [--reason "..."]     retract a release, including the go.mod directive
 letsgo tag [--major|--minor|--patch]   work out the next version and tag it
 letsgo update [--check]                update letsgo itself, verified against its manifest
+letsgo plugin install <name>           install a plugin, verified against its manifest
+letsgo plugin list                     the plugins this repository pins, and what is installed
 letsgo fmt [file]                      format letsgo.mod
 letsgo version                         print the version (also --version)
 ```
@@ -216,3 +218,30 @@ from a flag is an updater that can be pointed at somebody else's binary.
 
 The same machinery is available to your own programs — see
 [Self-update](Self-update).
+
+## plugin
+
+Installs and inspects the external programs a release can call. The full
+picture, including what each plugin does and why a plugin is pinned at all, is
+in [Plugins](Plugins).
+
+```sh
+letsgo plugin install letsgo-multi           # the latest release
+letsgo plugin install letsgo-multi@v0.2.0    # one exact version
+letsgo plugin list                           # what this repository pins, and what is installed
+```
+
+| Flag | Description |
+|---|---|
+| `-o` | Directory to install into (default: `$GOBIN`, or `$GOPATH/bin`) |
+| `--repo` | Repository to install from, as `owner/name` |
+| `--token` | Forge token (default: `$GITHUB_TOKEN` or `$GH_TOKEN`) |
+
+`install` checks the download twice against the release's own manifest — once
+as an archive and once as the executable inside it — and then prints the
+`plugin` line for `letsgo.mod`, digest included.
+
+`list` reads `letsgo.mod` and reports, for each pin, whether that program is on
+`PATH` and whether it is the one the pin means. A plugin whose digest has
+drifted is the failure this is for: letsgo would refuse it at release time, and
+finding that out before the release is cheaper.
