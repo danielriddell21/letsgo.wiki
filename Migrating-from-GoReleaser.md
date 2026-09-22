@@ -38,7 +38,8 @@ Everything in this table is already the behaviour. Deleting it changes nothing.
 | a non-default `goos`/`goarch` list | `build linux/amd64` … |
 | extra `archives.files` | `archive NOTES.md` |
 | `brews.tap` | `brew owner/tap` (the `homebrew-` prefix is added for you) |
-| `dockers` / `docker_manifests` | `image` (see below) |
+| a second `builds` entry for a windowed build alongside a CLI one | `variant name ( build … / tags … )` — see [Configuration](Configuration#variants) |
+| `dockers` / `docker_manifests`, where the Dockerfile only does `COPY binary /` and sets an entrypoint | `image` (see below) |
 | `release.draft: true` | `release draft=true` |
 | `project_name` differing from the module | `project name` |
 
@@ -49,7 +50,7 @@ setting to translate.
 
 | `.goreleaser.yaml` | what to do instead |
 |---|---|
-| `dockers`, `docker_manifests` | build images with `docker buildx`; it is better at this and letsgo will not wrap it |
+| `dockers`, `docker_manifests`, where the Dockerfile installs packages or does more than copy a binary in | keep GoReleaser and `docker buildx` for that repository; letsgo's `image` has no Dockerfile to run, so it cannot reproduce that build |
 | `nfpms` (deb, rpm, apk) | keep GoReleaser for that repo, or publish the archives only |
 | `snapcrafts`, `scoops`, `aurs`, `nix` | as above |
 | `announce` | a separate CI step |

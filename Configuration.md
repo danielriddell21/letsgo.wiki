@@ -44,11 +44,42 @@ image
 | Directive | What it does |
 |---|---|
 | `project` | Overrides the project name inferred from the module path |
+| `module` | Directory of a second module the release builds, when the binary isn't at the repo root |
 | `build` | The target matrix, as `os/arch` entries |
+| `tags` | Build tags passed to the compiler |
+| `variant` | A second build of the same commands, published beside the release rather than instead of it — see [Variants](#variants) below |
+| `plugin` | Pins an external plugin by digest for a named hook — see [Plugins](Plugins) |
+| `ldflags` | Extra linker flags, appended after the version-injection flags letsgo already sets |
+| `version` | Names the symbol version information is injected into, when it isn't `main.version` |
 | `archive` | Extra files to include in each archive |
 | `budget` | Caps a target's binary size |
-| `brew` | Writes a Homebrew formula to the named tap — see [Publishing](Publishing) |
 | `image` | Publishes multi-arch container images — see [Publishing](Publishing) |
+| `brew` | Writes a Homebrew formula to the named tap — see [Publishing](Publishing) |
+| `release` | Release metadata such as `draft` or `prerelease` status |
+
+## Variants
+
+A repository that ships a windowed build alongside its CLI — a headless
+formula plus a GUI cask, say — names the second build as a `variant`:
+
+```
+build linux/amd64 windows/amd64
+
+variant gui (
+    build darwin/amd64 darwin/arm64
+    tags ebiten
+)
+```
+
+The variant compiles the same commands a second time, with its own `build`
+matrix and `tags`, and publishes archives named `<project>-<variant>` beside
+the release's own. Nothing else may go in a `variant` block — no `project`,
+no `brew` — because a variant is the same source built differently, not a
+second release configuration wearing the same file.
+
+letsgo writes no formula or cask for a variant's archives on its own; pair it
+with the [`letsgo-cask`](Plugins#letsgo-cask) plugin to publish a cask from
+them after the release.
 
 ## Size budgets
 
