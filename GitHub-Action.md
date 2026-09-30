@@ -33,10 +33,13 @@ A shallow clone is fine. letsgo falls back to the GitHub compare API when the ch
 | Input | Default | Description |
 |---|---|---|
 | `version` | `latest` | The letsgo release to install, or a tag such as `v0.8.0` |
-| `command` | `release` | `release`, `plan`, `build`, `verify`, `diff`, `tag`, `yank`, or empty to install only |
+| `command` | `release` | `release`, `plan`, `apply`, `build`, `verify`, `diff`, `tag`, `promote`, `yank`, `audit`, `doctor`, `features`, or empty to install only |
 | `args` | `""` | Extra arguments, split on whitespace |
 | `working-directory` | `.` | Where to run |
+| `plan-file` | `release.plan` | Where `plan` saves the plan and `apply` reads it, relative to `working-directory` |
+| `plan-artifact` | `release.plan` | The artifact name `plan` uploads the plan under and `apply` downloads it from |
 | `token` | `github.token` | The forge token letsgo publishes with |
+| `tap-token` | `""` | The token a Homebrew formula is published with. Empty falls back to `token` |
 
 ## Outputs
 
@@ -46,6 +49,8 @@ A shallow clone is fine. letsgo falls back to the GitHub compare API when the ch
 | `version` | The project version that was built or published, without a leading `v` |
 | `release-url` | The release page, when a release was published |
 | `manifest` | Path to the `letsgo.json` letsgo wrote |
+| `plan-file` | Path to the plan `plan` saved |
+| `tag` | The release's tag, with the module directory prefix for a nested module (`services/api/v1.2.3`) |
 
 Outputs come from the manifest rather than from parsing stdout — it is the file letsgo writes precisely so machines do not have to read the part meant for people.
 

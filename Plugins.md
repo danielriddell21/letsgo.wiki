@@ -10,7 +10,8 @@ They are published from [letsgo-plugins][repo].
 | --- | --- | --- |
 | `letsgo-multi` | `archive-layout` | ships every command in one archive per target, and one formula that installs them all |
 | `letsgo-env` | `ldflags` | compiles values from the environment into the binary |
-| `letsgo-cask` | none — reads the published release | writes a Homebrew cask for a macOS build |
+| `letsgo-cask` | `tap-files` | writes a Homebrew cask for a macOS build, alongside the formula |
+| `letsgo-tfplan` | none — reads a saved plan file | writes a [plan](Plan-Apply) as `terraform show -json`, or as a markdown job summary |
 
 ## The contract
 
@@ -30,13 +31,17 @@ to decide.
 ## Installing
 
 ```sh
+letsgo plugin install                        # every pin in letsgo.mod
 letsgo plugin install letsgo-multi           # the latest release
 letsgo plugin install letsgo-multi@v0.2.0    # one exact version
 ```
 
-The plugin goes to `$GOBIN`, or `$GOPATH/bin` — the directory `go install`
-already uses, and so already on `PATH` — unless `-o` names another. `--repo`
-installs from somewhere other than letsgo-plugins.
+The plugin is installed into a content-addressed store keyed by its own digest,
+so different repositories can pin different versions on one machine without
+overwriting each other — see [Plugin store](Plugin-Store). letsgo finds it there
+itself; `--link` also puts it on `PATH` (`$GOBIN`, or `$GOPATH/bin`, unless `-o`
+names another) for running it by hand. `--repo` installs from somewhere other
+than letsgo-plugins.
 
 The download is checked twice against the release's own manifest: once as an
 archive, and once as the executable inside it. That is the difference between
@@ -189,6 +194,22 @@ a heredoc, so it can run to several lines.
 
 It emits `binary`, not `app`: letsgo publishes an executable, and claiming an
 `.app` would name something the archive does not contain.
+
+## letsgo-tfplan
+
+Core emits one plan format and no other — see [Plan and apply](Plan-Apply). This
+companion converts a saved plan for tools that already read Terraform plans, for
+teams with existing tooling built on that shape:
+
+```sh
+letsgo-tfplan json release.plan   # terraform show -json shape
+letsgo-tfplan md   release.plan   # a markdown job summary
+```
+
+It answers no hook and is never pinned: it reads a plan file after `letsgo plan`
+has written one, and cannot affect what `apply` does. The JSON maps `+ ~ - =` to
+`create`, `update`, `delete` and `no-op`, gives before-and-after state as
+attribute maps, and marks digests unknown at plan time in `after_unknown`.
 
 ## In a workflow
 

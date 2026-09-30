@@ -22,9 +22,19 @@ snap or a dozen package managers, use GoReleaser for that repo.
 |---|---|
 | [Commands](Commands) | Every verb, and what each one is for |
 | [Configuration](Configuration) | Zero config, `letsgo.mod`, and the derived defaults |
+| [Plan and apply](Plan-Apply) | A reviewable release plan, and an approval gate before publishing |
 | [Reproducibility](Reproducibility) | Why builds are deterministic, and how `verify` uses it |
 | [Publishing](Publishing) | `install.sh`, Homebrew taps, container images and the SBOM |
+| [Prereleases](Prereleases) | RC channels, `letsgo promote`, and `update --channel` |
+| [Monorepos](Monorepos) | Scoped tags for a module nested in a repository |
+| [What shipped](What-Shipped) | The manifest-diff section in release notes, and `letsgo diff` |
+| [Doctor](Doctor) | Read-only diagnosis of tools and repository state |
+| [Audit](Audit) | Re-checking published releases against today's vulnerability database |
+| [Features](Features) | `disable`/`require`, the catalogue, and `letsgo features` |
 | [Plugins](Plugins) | The external programs a release can call, and why each is pinned |
+| [Plugin store](Plugin-Store) | Content-addressed plugin installs, and per-plugin config |
+| [Editor support](Editor-Support) | `letsgo lsp`, `--json` everywhere, and the VS Code extension |
+| [Global config](Global-Config) | `config.mod`: machine settings that can't change a release |
 | [GitHub Action](GitHub-Action) | Running letsgo on a runner, and why the version is pinned |
 | [Self-update](Self-update) | Verified self-update for any binary letsgo released |
 | [Migrating from GoReleaser](Migrating-from-GoReleaser) | What to delete, what to keep, what to expect |

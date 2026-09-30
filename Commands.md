@@ -1,22 +1,35 @@
 # Commands
 
 ```
-letsgo plan [--explain] [--publish]    resolve and check a release without performing one
+letsgo plan [--explain] [--json] [--publish] [--diff [--exit-code]] [--format md] [-out file]  resolve and check a release without performing one
 letsgo build [--snapshot] [-o dir]     build every artifact into dist/ without publishing
 letsgo release [--draft] [-o dir]      build and publish, resumably
+letsgo apply [file] [-auto-approve]   publish a release as a saved plan agreed it; with no file, plan it, show it and ask
+letsgo plan -yank <tag> [-out file]    show what retracting a release would change
 letsgo release --snapshot              rehearse a release without publishing
-letsgo verify [tag]                    rebuild a published release and compare it
-letsgo diff <from> [to]                compare two releases: size, dependencies, API
+letsgo verify [tag] [--json] [--words]  rebuild a published release and compare it
+letsgo doctor [--json]                 diagnose tools and repository state, read-only
+letsgo audit [<tag>]                   re-check published releases against today's vulnerability database
+letsgo diff <from> [to] [--format text|md|json]  compare two releases: size, dependencies, API
+letsgo promote <rc-tag>                rebuild a prerelease as a stable release
 letsgo yank <tag> [--reason "..."]     retract a release, including the go.mod directive
-letsgo tag [--major|--minor|--patch]   work out the next version and tag it
+letsgo tag [--major|--minor|--patch|--pre|--json]  work out the next version and tag it
 letsgo update [--check]                update letsgo itself, verified against its manifest
-letsgo plugin install <name>           install a plugin, verified against its manifest
-letsgo plugin list                     the plugins this repository pins, and what is installed
-letsgo fmt [file]                      format letsgo.mod
+letsgo plugin install [<name>]         install a plugin, verified against its manifest (or every pin, with none)
+letsgo plugin list [--json]            the plugins this repository pins, and what is installed
+letsgo plugin prune                    remove store entries no pin in this repository references
+letsgo features [--json]               the feature catalogue: what can be disabled or required
+letsgo fmt [file|-]                    format letsgo.mod; - reads stdin, writes to stdout
+letsgo lsp [--restricted]              serve letsgo.mod over stdio JSON-RPC, for an editor
 letsgo version                         print the version (also --version)
 ```
 
 Run a command with `-h` for its options.
+
+Several commands have a page of their own: [`plan` and `apply`](Plan-Apply),
+[`doctor`](Doctor), [`audit`](Audit), [`promote`](Prereleases#promoting),
+[`features`](Features), [`diff`](What-Shipped#letsgo-diff),
+[`plugin`](Plugin-Store), and [`lsp` and `fmt`](Editor-Support).
 
 ## plan
 
@@ -72,6 +85,23 @@ discovering a problem *after* a six-minute cross-compile.
 `--explain` shows which defaults were inferred and from what evidence.
 `--publish` additionally checks the credentials publishing would need — including
 the one a workflow token cannot satisfy, writing to a Homebrew tap.
+
+`--diff` goes further still: it builds, reads the forge read-only, and shows what
+a release would change there, with `-out` saving that as a plan file for
+[`letsgo apply`](Plan-Apply). `--format md` renders it for a job summary, and
+`--exit-code` turns it into a drift check.
+
+## apply
+
+`letsgo apply release.plan` publishes a release a saved plan agreed to. It
+rebuilds, refuses before any write if the rebuild is not the one the plan
+described, and refuses if the forge has moved since the plan read it.
+
+With no file it makes the plan itself, shows it, and asks before publishing
+exactly what it showed.
+
+See [Plan and apply](Plan-Apply) for the plan format, the staleness rules and the
+approval-gated workflow.
 
 ## release
 
@@ -226,22 +256,27 @@ picture, including what each plugin does and why a plugin is pinned at all, is
 in [Plugins](Plugins).
 
 ```sh
+letsgo plugin install                        # every pin in letsgo.mod
 letsgo plugin install letsgo-multi           # the latest release
 letsgo plugin install letsgo-multi@v0.2.0    # one exact version
 letsgo plugin list                           # what this repository pins, and what is installed
+letsgo plugin prune                          # drop store entries nothing here references
 ```
 
 | Flag | Description |
 |---|---|
-| `-o` | Directory to install into (default: `$GOBIN`, or `$GOPATH/bin`) |
+| `--link` | Also put the plugin on `PATH`, for running it by hand |
+| `-o` | With `--link`, the directory to link into (default: `$GOBIN`, or `$GOPATH/bin`) |
 | `--repo` | Repository to install from, as `owner/name` |
 | `--token` | Forge token (default: `$GITHUB_TOKEN` or `$GH_TOKEN`) |
 
 `install` checks the download twice against the release's own manifest — once
-as an archive and once as the executable inside it — and then prints the
-`plugin` line for `letsgo.mod`, digest included.
+as an archive and once as the executable inside it — and then places it in the
+content-addressed [plugin store](Plugin-Store) and prints the `plugin` line for
+`letsgo.mod`, digest included.
 
-`list` reads `letsgo.mod` and reports, for each pin, whether that program is on
-`PATH` and whether it is the one the pin means. A plugin whose digest has
+`list` reads `letsgo.mod` and reports, for each pin, whether that program is
+present and whether it is the one the pin means. A plugin whose digest has
 drifted is the failure this is for: letsgo would refuse it at release time, and
-finding that out before the release is cheaper.
+finding that out before the release is cheaper. `--available` lists what letsgo
+publishes instead; `--json` prints the pins with `schema: 1`.

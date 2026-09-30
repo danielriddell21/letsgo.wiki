@@ -101,6 +101,33 @@ Every release publishes a CycloneDX 1.6 document, `sbom.cdx.json`, describing th
 
 The SBOM and the release manifest take their artifact digests from the same place. There is exactly one record of what a release contains, and both files are views of it.
 
+## Checksum database
+
+After the module proxy is primed, letsgo checks that `sum.golang.org` agrees
+with the source archive it just built — that the proxy's zip for this version
+hashes to the same `h1:` line sumdb records, and that every file in that zip is
+byte-identical to the same path in the source archive.
+
+```
+✓ sum.golang.org agrees with the source archive
+```
+
+A mismatch lists each differing or missing file, suggests `letsgo yank`, and
+fails the release: those are two different descriptions of "what version 1.3.0
+is" disagreeing with each other, which is exactly the kind of drift `verify`
+exists to rule out. Files present in the source archive but not in the module
+zip are listed as informational rather than failed — a source archive is
+allowed to carry more than a `go.mod` import needs.
+
+When sumdb has no record yet it retries with backoff for about a minute before
+printing `!` with a manual command, rather than failing a release for a
+database that has not caught up. The check is skipped, with a reason, for a
+module matched by `GOPRIVATE`, `GONOSUMDB` or `GONOSUMCHECK`, or when the proxy
+warm is disabled.
+
+It is the `sumdb` [feature](Features): `disable sumdb` skips it,
+`require sumdb` turns an unreachable database into a failure instead of a `!`.
+
 ## In CI
 
 ```yaml
@@ -110,30 +137,29 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
-  id-token: write        # provenance attestation
+  contents: write      # create the release and upload assets
+  id-token: write      # provenance attestation
   attestations: write
-  packages: write        # only if you publish a container image
+  packages: write      # only if you publish a container image
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4        # no fetch-depth: 0 needed
-      - uses: actions/setup-go@v5
-        with: { go-version: stable }
-      - run: letsgo release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: danielriddell21/letsgo-action@v1
 ```
 
-A shallow clone is fine. If the changelog needs history we don't have, we fall
-back to the GitHub compare API instead of failing.
+A shallow clone is fine. letsgo falls back to the GitHub compare API when the
+changelog needs history the runner does not have. See
+[GitHub Action](GitHub-Action) for `plan`/`apply` approval gates, verifying a
+release, and every input and output.
 
-There is also a packaged action that installs letsgo and runs it, so the two
-`run` steps above become one `uses` — see [GitHub Action](GitHub-Action).
-
-The same `GITHUB_TOKEN` authenticates the image push to `ghcr.io`, so there is no
-second credential to configure. A Homebrew tap is the exception: a workflow token
+The same token authenticates the image push to `ghcr.io`, so there is no second
+credential to configure. A Homebrew tap is the exception: a workflow token
 cannot write to another repository at all, and needs a PAT or an App token
-instead.
+instead, passed as `tap-token`.

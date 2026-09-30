@@ -34,6 +34,10 @@ the release manifest records it for the same reason.
 ## verify
 
 ```
+letsgo verify [tag] [--json] [--words] [--no-rebuild]
+```
+
+```
 $ letsgo verify v1.3.0
 
   ✓ fetched manifest from release
@@ -47,6 +51,23 @@ $ letsgo verify v1.3.0
 
 Anyone can run it, on hardware you don't control. That is the whole point: a
 claim only you can check is not much of a claim.
+
+With no tag, verify checks the newest release. `--no-rebuild` compares
+published assets against the manifest without rebuilding, for a quick check of
+consistency rather than a proof of reproducibility. `--words` also prints the
+manifest digest as a short list of words, for reading aloud or comparing by eye
+rather than by copying hex. `--json` gives the same report as data.
+
+When they apply, verify also prints:
+
+- the plan record, checking the attached `letsgo.plan.json` against it — see
+  [Plan and apply](Plan-Apply);
+- the latest [audit](Audit) entry, if the release has one;
+- a `features` line naming any departure from the defaults — see
+  [Features](Features).
+
+In a [monorepo](Monorepos), verify with no tag picks the highest release
+carrying the current module's tag prefix.
 
 ## Provenance
 

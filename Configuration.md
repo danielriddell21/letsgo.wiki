@@ -44,7 +44,7 @@ image
 | Directive | What it does |
 |---|---|
 | `project` | Overrides the project name inferred from the module path |
-| `module` | Directory of a second module the release builds, when the binary isn't at the repo root |
+| `module` | Directory of a second module released under the *root* tag, not a scoped release of its own — see [Monorepos](Monorepos#the-module-directive-is-a-different-thing) |
 | `build` | The target matrix, as `os/arch` entries |
 | `tags` | Build tags passed to the compiler |
 | `variant` | A second build of the same commands, published beside the release rather than instead of it — see [Variants](#variants) below |
@@ -52,10 +52,17 @@ image
 | `ldflags` | Extra linker flags, appended after the version-injection flags letsgo already sets |
 | `version` | Names the symbol version information is injected into, when it isn't `main.version` |
 | `archive` | Extra files to include in each archive |
-| `budget` | Caps a target's binary size |
+| `budget` | Caps a target's binary size — off until this directive turns it on; see [Features](Features) |
 | `image` | Publishes multi-arch container images — see [Publishing](Publishing) |
 | `brew` | Writes a Homebrew formula to the named tap — see [Publishing](Publishing) |
-| `release` | Release metadata such as `draft` or `prerelease` status |
+| `release` | Release metadata: `draft`, `prerelease=true` — see [Prereleases](Prereleases) — and `latest=auto\|true\|false` — see [Monorepos](Monorepos#the-latest-badge) |
+| `disable` / `require` | Switch an optional behaviour off, or turn its skip into a failure — see [Features](Features) |
+
+A plugin's own settings, and a legacy `<command>.mod` at the repository root,
+move to `.letsgo/<short name>.mod` — see [Plugin store](Plugin-Store). Machine
+settings that must not change what a release is — the Go and git to use, the
+build cache, the plugin store location, a token helper — belong in the separate
+global [`config.mod`](Global-Config), not here.
 
 ## Variants
 
