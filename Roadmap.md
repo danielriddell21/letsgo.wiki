@@ -89,22 +89,19 @@ to before it happens and an approval gate can sit between the two. Yank plans.
 Still not here: GitLab and Gitea. The forge interface exists so a second forge
 is an addition rather than a rewrite, but nothing has been built against it yet.
 
-## What's left
-
-- **Cut the stable release.** M8 has landed on trunk but the latest tag is
-  still a `v0.35.0-rc` — [`letsgo promote`](Prereleases#promoting) is what turns
-  it into `v0.35.0`.
-- **Publish the VS Code extension.** `letsgo-vscode`'s release workflow
-  packages the `.vsix` and attaches it to a GitHub release regardless; the
-  Marketplace and Open VSX publish steps run only when their tokens are set,
-  and that's the step still outstanding.
-- **The rest of #28.** Whether the extension should prefer a repository-pinned
-  letsgo version over whatever is on `PATH`, and whether the module view stays
-  a section in the Explorer sidebar or earns its own activity-bar icon once a
-  monorepo has enough modules to want one.
+M8's plan/apply work has been promoted to a stable release, and the VS Code
+extension is published to the Marketplace and Open VSX — both install exactly
+as described on [Editor-Support](Editor-Support) and [Plan-Apply](Plan-Apply).
 
 ## Questions still open
 
+- **Should the extension prefer a repository-pinned letsgo version** — a
+  `letsgo` line in `letsgo.mod`, or whatever letsgo-action's workflow pins —
+  over whatever is on `PATH`? The version shapes the archive layout, so a
+  mismatch shows a plan CI would not produce.
+- **Own activity-bar icon, or a section in the Explorer?** The module view is
+  a section in the Explorer today; it earns its own container only if a
+  monorepo with enough modules makes that section feel cramped.
 - **Snapshot version scheme.** `<last-tag>-next+<short-sha>` needs to sort
   correctly under semver against both its neighbours.
 
