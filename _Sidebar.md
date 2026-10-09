@@ -26,6 +26,7 @@
 
 **Running it**
 - [GitHub Action](GitHub-Action)
+- [Dashboard](Dashboard)
 - [Global config](Global-Config)
 
 **About**
