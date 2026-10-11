@@ -188,6 +188,10 @@ Road to v1:
 - It is already `v1`; the promise is that `@v1` keeps working with core v1.
   That needs the action to fall back when `letsgo version --json` reports
   something it does not know, which it does.
+- [PR #5](https://github.com/danielriddell21/letsgo-action/pull/5) (draft)
+  updates the `v0.8.0` examples to `v1.0.0` and explains `latest`: it is the
+  newest stable letsgo, and stays on the v1 line because the module path has
+  no `/v2`. No behaviour change. It merges after the core release.
 - Verify it against `v1.0.0-rc.1` in M11 by releasing letsgo itself through it.
 - Land the pending dependency bumps (`cache`, `download-artifact`,
   `upload-artifact`) after that rehearsal, not during it.
