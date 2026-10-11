@@ -6,7 +6,7 @@ A release tool for Go. Only Go.
 > ships, and legible long after.**
 
 This document is the design rationale: the decisions, the alternatives we
-rationale behind both. For what shipped and the road to v1, see the
+rejected, and the reasoning behind both. For what shipped and the road to v1, see the
 [Roadmap](Roadmap).
 
 ---
