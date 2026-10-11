@@ -131,8 +131,9 @@ Each lives in its own repository, versions itself and states the letsgo version
 it needs. They are packaging and tooling around the core, so they do not hold
 up v1.0.0 unless noted.
 
-**[letsgo-dashboard](https://github.com/danielriddell21/letsgo-dashboard)**
-(see [Dashboard](Dashboard)) — for the people who *install* Go tools released
+### letsgo-dashboard · v0.1.0-rc.8
+
+[Dashboard](Dashboard) — for the people who *install* Go tools released
 with letsgo rather than the people who release them. Watch any `owner/repo` or
 monorepo module and see which version to use, whether it was retracted or has a
 known vulnerability, how to install it, what changed (API, dependencies, Go
@@ -146,20 +147,70 @@ released with letsgo and currently at `v0.1.0-rc.8`.
   during M11.
 - Its own 1.0 is a separate decision after that, not part of v1.0.0.
 
-**[letsgo-plugins](https://github.com/danielriddell21/letsgo-plugins)** (v0.6.2)
-— `letsgo-multi` (one archive and formula for every command), `letsgo-env`
-(compile environment values into the binary), `letsgo-cask` (Homebrew cask
-beside the formula) and `letsgo-tfplan` (a plan as `terraform show -json` or a
-markdown summary). Moves to `letsgo@v1.0.0` after M11.
+### letsgo-plugins · v0.6.2
 
-**[letsgo-action](https://github.com/danielriddell21/letsgo-action)** (v1.4.0)
-— installs letsgo, or builds it from a checkout, installs pinned plugins, mints
-the tap token and attests provenance. Its `@v1` tag already matches the core's
-v1 line; no change is expected.
+The things some repositories need at release time and most do not, as separate
+binaries pinned by digest ([Plugins](Plugins), [Plugin-Store](Plugin-Store)).
 
-**[letsgo-vscode](https://github.com/danielriddell21/letsgo-vscode)** (v1.2.2,
-Marketplace and Open VSX) — the editor client. Its v1 PR (#6) merges after
-M11.
+| plugin | hook | shipped |
+| --- | --- | --- |
+| `letsgo-multi` | `archive-layout` | one archive per target and one formula for every command |
+| `letsgo-env` | `ldflags` | environment values compiled into the binary |
+| `letsgo-cask` | `tap-files` | a Homebrew cask beside the formula, written through core's tap files |
+| `letsgo-tfplan` | none (companion) | a plan file as `terraform show -json`, or as a markdown summary |
+
+Done: all plugins read their config and manifests through core, and share its
+wire contract and base-name rules (ADR-0023, ADR-0025).
+
+Road to v1:
+
+- It builds against `letsgo v0.41.0` today. Bumping to `v1.0.0` is blocked on
+  `plugin.ReadConfig` being removed in M10, so it moves to `plugin.LoadConfig`
+  (already used) and takes `go get ...letsgo@v1.0.0`.
+- The wire contract (hooks `ldflags`, `archive-layout`, `tap-files`) is frozen
+  by the compatibility promise, so existing pins keep working across v1.
+- Its own `v1.0.0` follows once the plugins have run against the final core.
+
+### letsgo-action · v1.4.0
+
+Runs letsgo in GitHub Actions ([GitHub-Action](GitHub-Action)).
+
+Done: install a release (`latest`, a tag, or `local` to build from the
+checkout), `plan` and `apply` with a saved plan artifact, `plan --format md`
+for the job summary, outputs derived from the binary rather than re-derived,
+pinned plugin install, tap-token minting, provenance attestation, and a git
+identity for `tag` and `promote`. letsgo uses it for its own releases.
+
+Road to v1:
+
+- It is already `v1`; the promise is that `@v1` keeps working with core v1.
+  That needs the action to fall back when `letsgo version --json` reports
+  something it does not know, which it does.
+- Verify it against `v1.0.0-rc.1` in M11 by releasing letsgo itself through it.
+- Land the pending dependency bumps (`cache`, `download-artifact`,
+  `upload-artifact`) after that rehearsal, not during it.
+
+### letsgo-vscode · v1.2.2
+
+The editor client, published to the Marketplace and Open VSX
+([Editor-Support](Editor-Support)). Everything it knows comes from the binary.
+
+Done: language features through `letsgo lsp` (diagnostics, completion, hover,
+formatting, outline), the Explorer module view from `plan --json`, the status
+bar, Update pin, Tag next version, the manifest viewer with Verify, palette
+commands, a `letsgo` task type with a problem matcher, and feature-gating by
+`letsgo version --json` capabilities so an older binary switches features off
+instead of breaking.
+
+Road to v1:
+
+- No version bump is needed for core v1; it is already v1 and capability-gated.
+- [PR #6](https://github.com/danielriddell21/letsgo-vscode/pull/6) splits
+  `extension.ts` and moves plan warnings to LSP diagnostics. It needs letsgo
+  `v0.42.0-rc.1` or later and the extension has no capability to gate on, so it
+  merges and releases after the core release.
+- The open questions below, pinned-version preference and the activity-bar
+  icon, are post-v1 unless they turn out to bite.
 
 ## Project health
 
