@@ -141,11 +141,21 @@ version, size), and the fingerprint `letsgo verify` prints. It stores nothing
 server-side and can also be published as a static GitHub Pages snapshot. It is
 released with letsgo and currently at `v0.1.0-rc.8`.
 
-- To `v0.1.0`: use the candidates for real, then promote. It reads
-  `letsgo.json` and `audit.json`, so it follows the manifest schema the
-  compatibility promise freezes; it should be checked against `v1.0.0-rc.1`
-  during M11.
-- Its own 1.0 is a separate decision after that, not part of v1.0.0.
+Road to its first stable release, `v0.1.0`. It imports no letsgo Go package, so
+nothing in core's v1 breaks it, and it needs no release branch or PR:
+
+1. Land the work in progress, then pull trunk. It has gained search and pin for
+   any public repository since `v0.1.0-rc.8`.
+2. Cut `v0.1.0-rc.9` if that feature belongs in the first stable.
+3. Check it against `v1.0.0-rc.1` in M11. It reads `letsgo.json` and
+   `audit.json`, which the compatibility promise freezes at schema 1, so add a
+   repository released with the candidate and confirm the overview, diff, audit
+   and verify views still render.
+4. Promote the last candidate to `v0.1.0`, by unticking "Set as a pre-release"
+   in the GitHub UI or running the `promote` workflow.
+
+Calling it 1.0 is a separate decision after `v0.1.0` has been used, and is not
+part of letsgo v1.0.0.
 
 ### letsgo-plugins · v0.6.2
 
