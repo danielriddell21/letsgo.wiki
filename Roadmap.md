@@ -159,14 +159,16 @@ binaries pinned by digest ([Plugins](Plugins), [Plugin-Store](Plugin-Store)).
 | `letsgo-cask` | `tap-files` | a Homebrew cask beside the formula, written through core's tap files |
 | `letsgo-tfplan` | none (companion) | a plan file as `terraform show -json`, or as a markdown summary |
 
-Done: all plugins read their config and manifests through core, and share its
-wire contract and base-name rules (ADR-0023, ADR-0025).
+Done: the plugins share core's wire contract and base-name rules (ADR-0023).
+Reading config through core's `plugin.LoadConfig` (ADR-0025) is done on the
+`release/v1.0.0` branch, not yet on trunk.
 
 Road to v1:
 
-- It builds against `letsgo v0.41.0` today. Bumping to `v1.0.0` is blocked on
-  `plugin.ReadConfig` being removed in M10, so it moves to `plugin.LoadConfig`
-  (already used) and takes `go get ...letsgo@v1.0.0`.
+- Trunk builds against `letsgo v0.41.0` and still calls `plugin.ReadConfig`,
+  which M10 removes. The `release/v1.0.0` branch already switches to
+  `plugin.LoadConfig` and requires `v0.42.0-rc.1`; it moves to `v1.0.0` once
+  the core release is out, then merges.
 - The wire contract (hooks `ldflags`, `archive-layout`, `tap-files`) is frozen
   by the compatibility promise, so existing pins keep working across v1.
 - Its own `v1.0.0` follows once the plugins have run against the final core.
