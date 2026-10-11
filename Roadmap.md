@@ -127,14 +127,46 @@ letsgo is a v1 tool.*
 
 ## Companions
 
-These version themselves and state the letsgo version they need.
+Each lives in its own repository, versions itself and states the letsgo version
+it needs. They are packaging and tooling around the core, so they do not hold
+up v1.0.0 unless noted.
 
-| repository | state |
-| --- | --- |
-| [letsgo-action](https://github.com/danielriddell21/letsgo-action) | v1.4.0, builds letsgo from a checkout and installs pinned plugins |
-| [letsgo-plugins](https://github.com/danielriddell21/letsgo-plugins) | v0.6.2; moves to letsgo v1.0.0 after M11 |
-| [letsgo-vscode](https://github.com/danielriddell21/letsgo-vscode) | v1.2.2 on the Marketplace and Open VSX; v1 PR waiting on M11 |
-| [letsgo-dashboard](https://github.com/danielriddell21/letsgo-dashboard) | v0.1.0 release candidates, see [Dashboard](Dashboard) |
+**[letsgo-dashboard](https://github.com/danielriddell21/letsgo-dashboard)**
+(see [Dashboard](Dashboard)) — for the people who *install* Go tools released
+with letsgo rather than the people who release them. Watch any `owner/repo` or
+monorepo module and see which version to use, whether it was retracted or has a
+known vulnerability, how to install it, what changed (API, dependencies, Go
+version, size), and the fingerprint `letsgo verify` prints. It stores nothing
+server-side and can also be published as a static GitHub Pages snapshot. It is
+released with letsgo and currently at `v0.1.0-rc.8`.
+
+- To `v0.1.0`: use the candidates for real, then promote. It reads
+  `letsgo.json` and `audit.json`, so it follows the manifest schema the
+  compatibility promise freezes; it should be checked against `v1.0.0-rc.1`
+  during M11.
+- Its own 1.0 is a separate decision after that, not part of v1.0.0.
+
+**[letsgo-plugins](https://github.com/danielriddell21/letsgo-plugins)** (v0.6.2)
+— `letsgo-multi` (one archive and formula for every command), `letsgo-env`
+(compile environment values into the binary), `letsgo-cask` (Homebrew cask
+beside the formula) and `letsgo-tfplan` (a plan as `terraform show -json` or a
+markdown summary). Moves to `letsgo@v1.0.0` after M11.
+
+**[letsgo-action](https://github.com/danielriddell21/letsgo-action)** (v1.4.0)
+— installs letsgo, or builds it from a checkout, installs pinned plugins, mints
+the tap token and attests provenance. Its `@v1` tag already matches the core's
+v1 line; no change is expected.
+
+**[letsgo-vscode](https://github.com/danielriddell21/letsgo-vscode)** (v1.2.2,
+Marketplace and Open VSX) — the editor client. Its v1 PR (#6) merges after
+M11.
+
+## Project health
+
+Standing work rather than milestones: letsgo releases itself with the
+reproducibility check running on Linux, macOS and Windows on every push, with
+lint, CodeQL, SonarCloud, coverage and a mutation-test job in CI. These are why
+the v1 gate in M11 can be "verify passes" and not "it looked fine".
 
 ## After v1
 
@@ -143,7 +175,7 @@ commitments below.
 
 - **GitLab and Gitea.** The forge interface exists so a second forge is an
   addition rather than a rewrite, but nothing has been built against it yet.
-- **Dashboard 1.0**, once its release candidates have been used.
+- **Dashboard 1.0**, once `v0.1.0` has been used.
 
 ## Questions still open
 
