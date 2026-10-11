@@ -166,9 +166,10 @@ Reading config through core's `plugin.LoadConfig` (ADR-0025) is done on the
 Road to v1:
 
 - Trunk builds against `letsgo v0.41.0` and still calls `plugin.ReadConfig`,
-  which M10 removes. The `release/v1.0.0` branch already switches to
-  `plugin.LoadConfig` and requires `v0.42.0-rc.1`; it moves to `v1.0.0` once
-  the core release is out, then merges.
+  which M10 removes. [PR #5](https://github.com/danielriddell21/letsgo-plugins/pull/5)
+  (draft, `release/v1.0.0`) switches to `plugin.LoadConfig` and requires
+  `v0.42.0-rc.1`; it moves to `v1.0.0` once the core release is out, then
+  merges.
 - The wire contract (hooks `ldflags`, `archive-layout`, `tap-files`) is frozen
   by the compatibility promise, so existing pins keep working across v1.
 - Its own `v1.0.0` follows once the plugins have run against the final core.
