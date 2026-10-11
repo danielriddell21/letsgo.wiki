@@ -1,5 +1,8 @@
 # Roadmap
 
+Milestones M0 to M9 have shipped. M10 and M11 are the road to v1.0.0. There
+are no dates: a milestone is done when its gate passes.
+
 **M0 · Foundation**
 Config parser, discovery, target matrix, deterministic archive writers,
 `SHA256SUMS`, `letsgo build`, `plan --explain`.
@@ -86,24 +89,71 @@ to before it happens and an approval gate can sit between the two. Yank plans.
 `plan --format md` for a job summary. The exported `letsgo/plan` package and the
 `letsgo-tfplan` companion for tools that already read Terraform plans.
 
-Still not here: GitLab and Gitea. The forge interface exists so a second forge
-is an addition rather than a rewrite, but nothing has been built against it yet.
+**M9 · Hardening**
+The last chance to reshape letsgo for free, taken before promising anything.
+One internal release flow (`internal/releaser`), one release reader, one plugin
+pin module, a built release that owns its files and digests, typed feature
+names, config resolved once and passed down, `plan.Plan` grouped into
+sub-structs, and the plugins sharing core's wire contract
+([ADR-0021 to 0026](https://github.com/danielriddell21/letsgo/tree/trunk/docs/adr)).
+The architecture-review epics (#147, #161 to #163, #178 to #181) and the
+refactor stack (#225 to #238) are closed.
 
-M8's plan/apply work has been promoted to a stable release, and the VS Code
-extension is published to the Marketplace and Open VSX — both install exactly
-as described on [Editor-Support](Editor-Support) and [Plan-Apply](Plan-Apply).
+**M10 · Compatibility promise** *(in progress)*
+What v1 will and will not break, written down and enforced: the command line,
+`letsgo.mod`, the JSON forms, the manifest and plan files, the plugin wire
+contract, reading earlier v1 releases, and five public Go packages (`plan`,
+`plugin`, `manifest`, `selfupdate`, `modsyntax`). `docs/stability.md` and
+ADR-0027 carry the promise; `plugin.ReadConfig` is removed as the one break;
+`letsgo tag --major` can finally graduate a v0 project. This is
+[PR #254](https://github.com/danielriddell21/letsgo/pull/254), and CI is green.
+
+**M11 · v1.0.0**
+The release itself, rehearsed with the machinery letsgo ships.
+
+1. Merge the compatibility PR.
+2. `letsgo tag --major --pre` proposes `v1.0.0-rc.1`; tag it and let the
+   release workflow publish it.
+3. `letsgo verify v1.0.0-rc.1` passes on a clean machine.
+4. Use the candidate for real: the `v0.42.0` line is the current prerelease
+   channel, and the companions below move onto it.
+5. `letsgo promote` turns the last candidate into `v1.0.0`, rebuilt at the
+   final tag.
+6. The companions follow: `letsgo-plugins` takes `letsgo@v1.0.0`, and
+   `letsgo-vscode` merges its v1 PR (#6).
+
+*At the end of M11 the surface in the compatibility promise is frozen, and
+letsgo is a v1 tool.*
+
+## Companions
+
+These version themselves and state the letsgo version they need.
+
+| repository | state |
+| --- | --- |
+| [letsgo-action](https://github.com/danielriddell21/letsgo-action) | v1.4.0, builds letsgo from a checkout and installs pinned plugins |
+| [letsgo-plugins](https://github.com/danielriddell21/letsgo-plugins) | v0.6.2; moves to letsgo v1.0.0 after M11 |
+| [letsgo-vscode](https://github.com/danielriddell21/letsgo-vscode) | v1.2.2 on the Marketplace and Open VSX; v1 PR waiting on M11 |
+| [letsgo-dashboard](https://github.com/danielriddell21/letsgo-dashboard) | v0.1.0 release candidates, see [Dashboard](Dashboard) |
+
+## After v1
+
+Not promised, not scheduled, and each must earn its place under the two
+commitments below.
+
+- **GitLab and Gitea.** The forge interface exists so a second forge is an
+  addition rather than a rewrite, but nothing has been built against it yet.
+- **Dashboard 1.0**, once its release candidates have been used.
 
 ## Questions still open
 
-- **Should the extension prefer a repository-pinned letsgo version** — a
-  `letsgo` line in `letsgo.mod`, or whatever letsgo-action's workflow pins —
+- **Should the extension prefer a repository-pinned letsgo version** (a
+  `letsgo` line in `letsgo.mod`, or whatever letsgo-action's workflow pins)
   over whatever is on `PATH`? The version shapes the archive layout, so a
   mismatch shows a plan CI would not produce.
 - **Own activity-bar icon, or a section in the Explorer?** The module view is
   a section in the Explorer today; it earns its own container only if a
   monorepo with enough modules makes that section feel cramped.
-- **Snapshot version scheme.** `<last-tag>-next+<short-sha>` needs to sort
-  correctly under semver against both its neighbours.
 
 ## How we'd like this to change
 
