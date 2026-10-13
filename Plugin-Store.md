@@ -3,6 +3,7 @@
 ```
 letsgo plugin install [<name>] [--link] [-o dir] [--repo] [--token]
 letsgo plugin list [--json] [--available]
+letsgo plugin dir
 letsgo plugin prune
 ```
 
@@ -19,7 +20,9 @@ $XDG_DATA_HOME/letsgo/plugins/sha256/<digest>/<name>
 ```
 
 The `plugins` directive in [`config.mod`](Global-Config) moves the root
-somewhere else.
+somewhere else. `letsgo plugin dir` prints wherever it resolved to, so a CI
+cache step need not know each platform's data directory — the
+[GitHub Action](GitHub-Action) caches it this way.
 
 Because the path *is* the digest, two versions of one plugin coexist without
 colliding. Repository A pinning `letsgo-multi v0.2.0` and repository B pinning
@@ -100,11 +103,15 @@ repo/
   .letsgo/
     env.mod           ← letsgo-env
     cask.mod          ← letsgo-cask
+    docker.mod        ← letsgo-docker
 ```
 
 The plugin receives the absolute path to that directory as `config_dir` in its
 hook input, so it reads its own file rather than guessing where the repository
-root is.
+root is. The file uses `letsgo.mod`'s own grammar — blocks, quoted arguments,
+`//` comments — parsed by core through `plugin.LoadConfig`, so its errors are
+reported as `path:line:col` like any other config error. Only the meaning of
+each directive is the plugin's.
 
 A legacy root-level `letsgo-<name>.mod` is still read, with a **Warn**. Both
 files present at once is a **Fail** — two configurations for one plugin have no

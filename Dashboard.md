@@ -17,6 +17,32 @@ Nothing is configured in advance unless you want it to be: anyone can add any
 `owner/repo`, a module of a monorepo (`owner/repo@cli/`), or browse an owner's
 repositories.
 
+## Search and pin
+
+The search bar finds any public repository on GitHub and pins it; typing an
+exact `owner/repo` offers it first, without a search. A repository with any
+release carrying a `letsgo.json` is **supported** and listed at the top under a
+green *letsgo* label. Any other repository still works, under a grey *Releases
+only* label, with the parts that do not depend on letsgo:
+
+| | made with letsgo | releases only |
+| --- | --- | --- |
+| versions, pre-releases, "update available" | yes | yes |
+| downloads, with GitHub's SHA-256 per file, and checking a file against them | yes | yes |
+| retraction notices | yes | when the release body carries one |
+| audits, advisories, gates, provenance, dependencies, plugins, fingerprint | yes | no |
+| what changed between versions | yes | no |
+| `go install`, install script, Docker | yes | no |
+
+A release is never shown as healthier than it is: without a `letsgo.json` the
+status says *Not made with letsgo*, not *No known issues*.
+
+Anonymous requests share GitHub's limit of 60 an hour per address, and search
+10 an hour; the page says so when it is reached rather than failing silently.
+On a [Pages site](#on-github-pages), a pinned repository outside the snapshot
+gets its release list and downloads, and says the full view needs the server,
+since only the snapshot holds its `letsgo.json`.
+
 ## Run it
 
 ```sh

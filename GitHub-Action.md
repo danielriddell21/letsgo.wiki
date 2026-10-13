@@ -32,7 +32,7 @@ A shallow clone is fine. letsgo falls back to the GitHub compare API when the ch
 
 | Input | Default | Description |
 |---|---|---|
-| `version` | `latest` | The letsgo release to install, or a tag such as `v0.8.0` |
+| `version` | `latest` | The letsgo release to install, a tag such as `v0.8.0`, or `local` to build `./cmd/letsgo` from the checkout (for letsgo releasing itself) |
 | `command` | `release` | `release`, `plan`, `apply`, `build`, `verify`, `diff`, `tag`, `promote`, `yank`, `audit`, `doctor`, `features`, or empty to install only |
 | `args` | `""` | Extra arguments, split on whitespace |
 | `working-directory` | `.` | Where to run |
@@ -40,6 +40,22 @@ A shallow clone is fine. letsgo falls back to the GitHub compare API when the ch
 | `plan-artifact` | `release.plan` | The artifact name `plan` uploads the plan under and `apply` downloads it from |
 | `token` | `github.token` | The forge token letsgo publishes with |
 | `tap-token` | `""` | The token a Homebrew formula is published with. Empty falls back to `token` |
+| `tap-app-id` / `tap-app-private-key` | `""` | A GitHub App that can write to the tap. Mints a token scoped to the tap alone and uses it as `tap-token` |
+| `tap-repository` | `homebrew-tap` | The tap the App token is scoped to |
+| `attest` | `false` | Attest build provenance for the `dist/` archives after the command. Needs `id-token: write` and `attestations: write` |
+
+## What it does besides running letsgo
+
+- **Installs pinned plugins.** Every plugin `letsgo.mod` pins is installed
+  before the command runs, so a workflow never names one: the pin is the one
+  place a plugin is chosen. The [plugin store](Plugin-Store) is cached between
+  runs, keyed on `letsgo.mod`, at the path `letsgo plugin dir` reports.
+- **Sets a git identity for `tag` and `promote`.** Both create an annotated tag
+  and a runner has none, so the tag is credited to `letsgo-champ[bot]` unless
+  the workflow already set `user.email`. `promote` also needs the full history:
+  check out with `fetch-depth: 0`.
+- **Reads its outputs from letsgo.** `version --json` and the manifest, not
+  stdout, with a fallback for a letsgo too old to answer `--json`.
 
 ## Outputs
 
@@ -185,7 +201,7 @@ jobs:
     permissions: { contents: write, id-token: write, attestations: write }
     steps:
       - uses: actions/checkout@v7
-        with: { ref: '${{ github.event.release.tag_name }}', fetch-tags: true }
+        with: { ref: '${{ github.event.release.tag_name }}', fetch-depth: 0 }
       - uses: actions/setup-go@v7
         with: { go-version-file: go.mod }
       - uses: danielriddell21/letsgo-action@v1
@@ -223,7 +239,8 @@ Bump that pin deliberately. `letsgo verify` replays a release from the manifest,
 
 ## How letsgo is installed
 
-`go install github.com/danielriddell21/letsgo/cmd/letsgo@<version>`.
+`go install github.com/danielriddell21/letsgo/cmd/letsgo@<version>`, or
+`go install ./cmd/letsgo` from the checkout with `version: local`.
 
 The module proxy checks what it fetches against the public checksum database, which is a stronger guarantee than any digest the action could carry, and it works on every runner without a platform matrix. The cost is a short compile; letsgo has no dependencies, so it is short.
 
@@ -233,7 +250,16 @@ The module proxy checks what it fetches against the public checksum database, wh
 
 `contents: write` is the only one a plain release needs. Add `id-token: write` and `attestations: write` for build provenance, and `packages: write` for a container image.
 
-A Homebrew tap lives in another repository, and the workflow token cannot write to it. That needs an App token, passed as `tap-token` rather than as `token`:
+A Homebrew tap lives in another repository, and the workflow token cannot write to it. That needs an App token. The action mints one scoped to the tap alone when given the App:
+
+```yaml
+- uses: danielriddell21/letsgo-action@v1
+  with:
+    tap-app-id: ${{ vars.TAP_APP_ID }}
+    tap-app-private-key: ${{ secrets.TAP_APP_PRIVATE_KEY }}
+```
+
+Or mint it yourself and pass it as `tap-token` rather than as `token`:
 
 ```yaml
 - uses: actions/create-github-app-token@v3

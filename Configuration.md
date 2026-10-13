@@ -53,7 +53,7 @@ image
 | `version` | Names the symbol version information is injected into, when it isn't `main.version` |
 | `archive` | Extra files to include in each archive |
 | `budget` | Caps a target's binary size — off until this directive turns it on; see [Features](Features) |
-| `image` | Publishes multi-arch container images — see [Publishing](Publishing) |
+| `image` | Publishes multi-arch container images; `image <name> ( … )` adds suffixed images and `image plugin` takes the release image from a Dockerfile — see [Publishing](Publishing#container-images) |
 | `brew` | Writes a Homebrew formula to the named tap — see [Publishing](Publishing) |
 | `release` | Release metadata: `draft`, `prerelease=true` — see [Prereleases](Prereleases) — and `latest=auto\|true\|false` — see [Monorepos](Monorepos#the-latest-badge) |
 | `disable` / `require` | Switch an optional behaviour off, or turn its skip into a failure — see [Features](Features) |
@@ -84,9 +84,10 @@ the release's own. Nothing else may go in a `variant` block — no `project`,
 no `brew` — because a variant is the same source built differently, not a
 second release configuration wearing the same file.
 
-letsgo writes no formula or cask for a variant's archives on its own; pair it
-with the [`letsgo-cask`](Plugins#letsgo-cask) plugin to publish a cask from
-them after the release.
+letsgo writes no formula or cask for a variant's archives on its own; pin the
+[`letsgo-cask`](Plugins#letsgo-cask) plugin on the `tap-files` hook, with
+`variant gui` in `.letsgo/cask.mod`, and the release writes a cask for them
+beside the formula.
 
 ## Size budgets
 

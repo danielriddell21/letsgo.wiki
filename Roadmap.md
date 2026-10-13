@@ -61,7 +61,7 @@ Everything about a release that isn't finished the day it ships.
   [feature](Features) you can disable or require.
 - [Feature toggles](Features) — `disable`/`require`, the catalogue, and
   `letsgo features`, which the other M6–M8 work is built on.
-- [Prerelease channels and `letsgo promote`](Prereleases) — RC tags, `foo@next`,
+- [Prerelease channels and `letsgo promote`](Prereleases) — RC tags, `foo-next`,
   floating Docker tags, `update --channel`, and promoting an RC to stable from
   the CLI or the GitHub UI.
 - The ["what shipped"](What-Shipped) section in release notes, and
@@ -103,10 +103,17 @@ refactor stack (#225 to #238) are closed.
 What v1 will and will not break, written down and enforced: the command line,
 `letsgo.mod`, the JSON forms, the manifest and plan files, the plugin wire
 contract, reading earlier v1 releases, and five public Go packages (`plan`,
-`plugin`, `manifest`, `selfupdate`, `modsyntax`). `docs/stability.md` and
-ADR-0027 carry the promise; `plugin.ReadConfig` is removed as the one break;
+`plugin`, `manifest`, `selfupdate`, `modsyntax`). `docs/stability.md` and an
+ADR carry the promise; `plugin.ReadConfig` is removed as the one break;
 `letsgo tag --major` can finally graduate a v0 project. This is
-[PR #254](https://github.com/danielriddell21/letsgo/pull/254), and CI is green.
+[PR #254](https://github.com/danielriddell21/letsgo/pull/254).
+
+Trunk has moved on since the PR opened. More than one image landed in
+`v0.42.0-rc.6` ([ADR-0027](https://github.com/danielriddell21/letsgo/blob/trunk/docs/adr/0027-images-hook-plugin-builds-core-pushes.md)):
+suffixed `image` blocks in core, `image plugin`, and a fourth hook, `images`,
+answered by `letsgo-docker` — see [Publishing](Publishing#more-than-one-image).
+The PR needs a rebase, a new number for its own ADR (it also claims 0027), and
+the `images` hook and its wire types added to what the promise freezes.
 
 **M11 · v1.0.0**
 The release itself, rehearsed with the machinery letsgo ships.
@@ -131,7 +138,7 @@ Each lives in its own repository, versions itself and states the letsgo version
 it needs. They are packaging and tooling around the core, so they do not hold
 up v1.0.0 unless noted.
 
-### letsgo-dashboard · v0.1.0-rc.8
+### letsgo-dashboard · v0.1.0-rc.9
 
 [Dashboard](Dashboard) — for the people who *install* Go tools released
 with letsgo rather than the people who release them. Watch any `owner/repo` or
@@ -139,25 +146,24 @@ monorepo module and see which version to use, whether it was retracted or has a
 known vulnerability, how to install it, what changed (API, dependencies, Go
 version, size), and the fingerprint `letsgo verify` prints. It stores nothing
 server-side and can also be published as a static GitHub Pages snapshot. It is
-released with letsgo and currently at `v0.1.0-rc.8`.
+released with letsgo and currently at `v0.1.0-rc.9`, which added search and pin
+for any public repository.
 
 Road to its first stable release, `v0.1.0`. It imports no letsgo Go package, so
 nothing in core's v1 breaks it, and it needs no release branch or PR:
 
-1. Land the work in progress, then pull trunk. It has gained search and pin for
-   any public repository since `v0.1.0-rc.8`.
-2. Cut `v0.1.0-rc.9` if that feature belongs in the first stable.
-3. Check it against `v1.0.0-rc.1` in M11. It reads `letsgo.json` and
+1. ~~Land search and pin and cut `v0.1.0-rc.9`.~~ Done.
+2. Check it against `v1.0.0-rc.1` in M11. It reads `letsgo.json` and
    `audit.json`, which the compatibility promise freezes at schema 1, so add a
    repository released with the candidate and confirm the overview, diff, audit
    and verify views still render.
-4. Promote the last candidate to `v0.1.0`, by unticking "Set as a pre-release"
+3. Promote the last candidate to `v0.1.0`, by unticking "Set as a pre-release"
    in the GitHub UI or running the `promote` workflow.
 
 Calling it 1.0 is a separate decision after `v0.1.0` has been used, and is not
 part of letsgo v1.0.0.
 
-### letsgo-plugins · v0.6.2
+### letsgo-plugins · v0.7.1
 
 The things some repositories need at release time and most do not, as separate
 binaries pinned by digest ([Plugins](Plugins), [Plugin-Store](Plugin-Store)).
@@ -167,21 +173,23 @@ binaries pinned by digest ([Plugins](Plugins), [Plugin-Store](Plugin-Store)).
 | `letsgo-multi` | `archive-layout` | one archive per target and one formula for every command |
 | `letsgo-env` | `ldflags` | environment values compiled into the binary |
 | `letsgo-cask` | `tap-files` | a Homebrew cask beside the formula, written through core's tap files |
+| `letsgo-docker` | `images` | container images from Dockerfiles with `docker buildx`, pushed by core (`v0.7.0`) |
 | `letsgo-tfplan` | none (companion) | a plan file as `terraform show -json`, or as a markdown summary |
 
-Done: the plugins share core's wire contract and base-name rules (ADR-0023).
-Reading config through core's `plugin.LoadConfig` (ADR-0025) is done on the
-`release/v1.0.0` branch, not yet on trunk.
+Done: the plugins share core's wire contract and base-name rules (ADR-0023),
+and read their config through core's `plugin.LoadConfig` (ADR-0025) on trunk.
+Trunk requires a pseudo-version of letsgo trunk (`v0.42.0-rc.5.0.…`), because
+`letsgo-docker` needs the `images` hook.
 
 Road to v1:
 
-- Trunk builds against `letsgo v0.41.0` and still calls `plugin.ReadConfig`,
-  which M10 removes. [PR #5](https://github.com/danielriddell21/letsgo-plugins/pull/5)
-  (draft, `release/v1.0.0`) switches to `plugin.LoadConfig` and requires
-  `v0.42.0-rc.1`; it moves to `v1.0.0` once the core release is out, then
-  merges.
-- The wire contract (hooks `ldflags`, `archive-layout`, `tap-files`) is frozen
-  by the compatibility promise, so existing pins keep working across v1.
+- Move the `require` to a tagged letsgo (`v0.42.0-rc.6` carries the hook), then
+  `v1.0.0` once the core release is out. [PR #5](https://github.com/danielriddell21/letsgo-plugins/pull/5)
+  (draft, `release/v1.0.0`) did the `LoadConfig` switch trunk now has, so it
+  mostly reduces to that version bump.
+- The wire contract (hooks `ldflags`, `archive-layout`, `tap-files`, `images`)
+  is frozen by the compatibility promise, so existing pins keep working across
+  v1.
 - Its own `v1.0.0` follows once the plugins have run against the final core.
 
 ### letsgo-action · v1.4.0

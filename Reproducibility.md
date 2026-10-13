@@ -11,6 +11,10 @@ Everything interesting downstream depends on it:
 - A re-run of `release` can ask "is this already uploaded and correct?" and
   recompute the answer from content, rather than trusting bookkeeping.
 - A container image digest is reproducible for the same reason the archives are.
+  The exception is an image a plugin built from a Dockerfile through the
+  [`images` hook](Plugins#letsgo-docker): it is *recorded*, with
+  `source: "plugin"` in the manifest, and `verify` checks its tag still points at
+  that digest, but nothing can rebuild it.
 - The CycloneDX SBOM is byte-identical between runs, because its timestamp is
   the commit time and its serial number is derived from the module, version and
   commit rather than generated fresh. See [Publishing](Publishing).

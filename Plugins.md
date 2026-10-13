@@ -11,7 +11,14 @@ They are published from [letsgo-plugins][repo].
 | `letsgo-multi` | `archive-layout` | ships every command in one archive per target, and one formula that installs them all |
 | `letsgo-env` | `ldflags` | compiles values from the environment into the binary |
 | `letsgo-cask` | `tap-files` | writes a Homebrew cask for a macOS build, alongside the formula |
+| `letsgo-docker` | `images` | builds container images from Dockerfiles with `docker buildx`, for letsgo to push |
 | `letsgo-tfplan` | none — reads a saved plan file | writes a [plan](Plan-Apply) as `terraform show -json`, or as a markdown job summary |
+
+The four hooks are the questions letsgo asks: `ldflags` (what else to link in),
+`archive-layout` (how to group commands into archives), `tap-files` (what else
+belongs in the Homebrew tap) and `images` (which container images to build
+beyond letsgo's own). Each plugin is named for how it answers, not for the
+hook, so another plugin could answer the same question differently.
 
 ## The contract
 
@@ -89,9 +96,10 @@ release and take its `binary_sha256` — the digest of the executable inside the
 archive, not of the archive. letsgo hashes the executable before running it and
 refuses to continue if it is not the one pinned.
 
-**`letsgo-cask` is not pinned**, because it answers no hook. It runs after the
-release is over and reads what was published, so it cannot change a byte of it.
-Install it and run it; there is nothing to declare in `letsgo.mod`.
+**`letsgo-tfplan` is not pinned**, because it answers no hook. It reads a plan
+file after `letsgo plan` wrote one, so it cannot change a byte of a release.
+Neither is `letsgo-cask` when it is run [standalone](#letsgo-cask) against a
+finished release.
 
 ### Not `go install`
 
@@ -116,7 +124,8 @@ e3c3c34a…
 The released binaries are built by letsgo with `-trimpath -buildvcs=false`, so
 their digests are a function of the source and the Go version and nothing else.
 That is what makes them pinnable, and it is the same property the plugins exist
-to protect. `go install` is fine for `letsgo-cask`, which nothing pins.
+to protect. `go install` is fine for a companion nothing pins, such as
+`letsgo-tfplan`.
 
 ### One pin, one platform
 
@@ -141,7 +150,7 @@ No configuration: every command goes into one archive named after the project.
 letsgo's `ldflags` are literal on purpose, so that a release is a function of
 its commit. This injects values from the environment instead, and records them.
 
-Configure it in `letsgo-env.mod`, beside `letsgo.mod`:
+Configure it in `.letsgo/env.mod` (see [per-plugin configuration](#configuring-a-plugin)):
 
 ```
 inject internal/telemetry.otelEndpoint  OTEL_ENDPOINT
@@ -172,28 +181,117 @@ letsgo writes formulas, not casks. A formula is the right shape for a
 command-line program; a repository shipping a windowed build alongside its CLI
 wants both.
 
-This is not a hook. It reads the `letsgo.json` a release already published and
-writes a cask from it, so there is nothing to pin and nothing it can do to the
-bytes — by the time it runs, the release is over.
+### As a plugin
+
+Pinned on the `tap-files` hook, it renders a cask from the artifacts, digests
+and URLs the release just built — the same facts the formula is written from —
+and letsgo writes it to the tap beside the formula, with the same conditional
+write, the same tap token and the same commit author. The plugin never sees a
+token.
+
+```
+// letsgo.mod
+brew you/tap
+plugin tap-files letsgo-cask v0.7.1 sha256:…
+```
+
+```
+// .letsgo/cask.mod
+variant gui
+token   gambit
+```
+
+Both settings are optional. `variant` names the [variant](Configuration#variants)
+whose archives the cask installs; unset, it is the release's own build. `token`
+is the cask's name, defaulting to the project's, suffixed with the variant. The
+homepage is the repository's forge page.
+
+### Standalone
+
+It also still reads a finished release on its own, for a repository that wants
+a cask without pinning the hook:
 
 ```sh
-letsgo-cask dist/letsgo.json --repo you/gambit \
+letsgo-cask dist/letsgo.json --repo you/gambit --variant gui \
   --desc "Watch two chess agents play in a native macOS window" \
   --license MIT \
   --caveats "The board opens a window and is macOS-only."
 ```
 
-`--variant` names the variant whose archives the cask installs, as spelled in
-`letsgo.mod`; without it the release's own archives are used. The cask goes to
-stdout, or to the file named by `-o`. Committing it to a tap is git's job.
+The cask goes to stdout, or to the file named by `-o`; it no longer publishes
+to a tap by itself, since that is the hook's job, through core's tap client and
+credential. `--desc`, `--license` and `--caveats` describe the program rather
+than the artifacts, so they are passed in and omitted when empty rather than
+guessed at. `--caveats` renders as a heredoc, so it can run to several lines.
 
-`--desc`, `--license` and `--caveats` describe the program rather than the
-artifacts, so the release cannot supply them and they are passed in. Each is
-omitted from the cask when empty rather than guessed at. `--caveats` renders as
-a heredoc, so it can run to several lines.
+Either way it emits `binary`, not `app`: letsgo publishes an executable, and
+claiming an `.app` would name something the archive does not contain.
 
-It emits `binary`, not `app`: letsgo publishes an executable, and claiming an
-`.app` would name something the archive does not contain.
+## letsgo-docker
+
+letsgo builds images itself from the binary, reproducibly and with no daemon —
+see [Publishing](Publishing#container-images). An image that needs more than the
+binary (packages, files, a shell) needs a Dockerfile, and this plugin answers
+the `images` hook by building one with `docker buildx`.
+
+It builds and nothing else. Each image is written as an OCI image layout into a
+directory letsgo hands it; letsgo checks the answer, pushes each image with its
+own credential under every tag the release pushes, with the image's suffix
+appended, and records its digest in `letsgo.json` with `source: "plugin"`.
+
+With no config it builds `./Dockerfile`, for the runner's platform, as the
+release image:
+
+```
+// letsgo.mod
+image plugin
+plugin images letsgo-docker v0.7.1 sha256:…
+```
+
+More images go in `.letsgo/docker.mod`:
+
+```
+timeout 45m
+
+image release (
+    target talos
+)
+
+image fixer (
+    dockerfile build/fixer.Dockerfile
+    target     fixer
+    suffix     -fixer
+    platform   linux/amd64
+)
+```
+
+| setting | meaning |
+| --- | --- |
+| `timeout` | bounds the whole run; read by letsgo, `30m` by default, at most `2h` (other hooks keep a one-minute limit) |
+| `dockerfile` | relative to the repository root; `Dockerfile` by default |
+| `target` | the stage to build; the last one when unset |
+| `suffix` | appended to every tag (`1.2.3-fixer`, `latest-fixer`); at most one image may leave it out, and that one is the release image |
+| `platform` | defaults to the runner's own, so nothing needs emulation |
+
+The Dockerfile ships the bytes the release published rather than compiling its
+own: the release's Linux binaries are staged in a build context named `letsgo`,
+as `<os>_<arch>/<binary>`.
+
+```dockerfile
+ARG TARGETOS TARGETARCH
+COPY --from=letsgo ${TARGETOS}_${TARGETARCH}/talos /usr/local/bin/talos
+```
+
+`SOURCE_DATE_EPOCH` is set to the commit time, but a Dockerfile can run
+anything, so these images are **recorded, not reproducible**: `verify` checks
+each tag still points at the recorded digest, and cannot rebuild it.
+
+`plan` fails early if `docker buildx` is not there. Neither letsgo nor the
+plugin looks for docker on `PATH`: they check `/usr/bin`, `/bin`, `/usr/sbin`
+and `/sbin`, and anywhere else (Docker Desktop's `/usr/local/bin/docker` on
+macOS, say) is named with `LETSGO_DOCKER=/usr/local/bin/docker`.
+
+Needs letsgo `v0.42.0-rc.6` or later and letsgo-plugins `v0.7.0` or later.
 
 ## letsgo-tfplan
 
@@ -211,16 +309,30 @@ has written one, and cannot affect what `apply` does. The JSON maps `+ ~ - =` to
 `create`, `update`, `delete` and `no-op`, gives before-and-after state as
 attribute maps, and marks digests unknown at plan time in `after_unknown`.
 
+## Configuring a plugin
+
+A plugin's settings live in `.letsgo/<short name>.mod` (`.letsgo/env.mod`,
+`.letsgo/cask.mod`, `.letsgo/docker.mod`), written in the same syntax as
+`letsgo.mod`: blocks, quoted arguments and `//` comments, with errors reported
+as `path:line:col`. Core parses the file and the plugin decides what each
+directive means, so every plugin config reads the same way and none of them
+re-implements the grammar. See [Plugin store](Plugin-Store#per-plugin-configuration)
+for the legacy root-level `letsgo-<name>.mod`.
+
+For plugin authors, the public `letsgo/plugin` package reads it with
+`plugin.LoadConfig`, and `letsgo/modsyntax` is the grammar itself.
+`plugin.ReadConfig`, which returned raw bytes, is deprecated.
+
 ## In a workflow
+
+The [GitHub Action](GitHub-Action) installs every plugin `letsgo.mod` pins
+before it runs letsgo, and caches the store between runs keyed on
+`letsgo.mod`, so a workflow names no plugins:
 
 ```yaml
       - uses: danielriddell21/letsgo-action@v1
-        with:
-          command: ""          # install letsgo, run nothing yet
-
-      - run: letsgo plugin install letsgo-multi@v0.2.0
-
-      - run: letsgo release
 ```
+
+Anywhere else, `letsgo plugin install` with no name does the same.
 
 [repo]: https://github.com/danielriddell21/letsgo-plugins

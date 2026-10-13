@@ -102,6 +102,10 @@ It is not a scoped release, and `v1.2.0` is not a version of the module
 has nothing to warm. letsgo raises a plan **Warn** saying so and skips the proxy
 warm rather than failing on it every time.
 
+`letsgo tag` measures the same module the release builds: with `module web`,
+a commit under `./web` is read as a release signal rather than excluded as
+another module's, exactly as `plan` resolves it.
+
 If the nested module wants its own version, give it its own tag prefix — that is
 what scoped releases are.
 

@@ -40,6 +40,7 @@ Everything in this table is already the behaviour. Deleting it changes nothing.
 | `brews.tap` | `brew owner/tap` (the `homebrew-` prefix is added for you) |
 | a second `builds` entry for a windowed build alongside a CLI one | `variant name ( build … / tags … )` — see [Configuration](Configuration#variants) |
 | `dockers` / `docker_manifests`, where the Dockerfile only does `COPY binary /` and sets an entrypoint | `image` (see below) |
+| `dockers`, where the Dockerfile installs packages or does more than copy a binary in | the [`letsgo-docker`](Plugins#letsgo-docker) plugin on the `images` hook, which runs `docker buildx` on your Dockerfile; letsgo still tags and pushes |
 | `release.draft: true` | `release draft=true` |
 | `project_name` differing from the module | `project name` |
 
@@ -50,7 +51,6 @@ setting to translate.
 
 | `.goreleaser.yaml` | what to do instead |
 |---|---|
-| `dockers`, `docker_manifests`, where the Dockerfile installs packages or does more than copy a binary in | keep GoReleaser and `docker buildx` for that repository; letsgo's `image` has no Dockerfile to run, so it cannot reproduce that build |
 | `nfpms` (deb, rpm, apk) | keep GoReleaser for that repo, or publish the archives only |
 | `snapcrafts`, `scoops`, `aurs`, `nix` | as above |
 | `announce` | a separate CI step |
@@ -137,8 +137,11 @@ runs `docker build` against a Dockerfile you supply, then `docker_manifests`
 stitches the architectures together. letsgo has neither: `image` publishes a
 multi-arch image assembled from the binaries it just built, on `scratch` or on
 a base you name. If your Dockerfile only did `COPY binary /` and set an
-entrypoint, you can delete it. If it installs packages, keep GoReleaser and
-buildx for that repository.
+entrypoint, you can delete it. If it installs packages, pin
+[`letsgo-docker`](Plugins#letsgo-docker): it builds your Dockerfile with buildx,
+and letsgo pushes the result under the release's tags and records its digest.
+That image is recorded rather than reproducible, since a Dockerfile can run
+anything.
 
 **A tap needs a token that is not the workflow's.** GitHub's default Actions
 token cannot write to another repository, GoReleaser or not. If your tap

@@ -98,7 +98,10 @@ apply re-runnable: an apply that died after three of six assets uploads the
 remaining three and succeeds.
 
 The comparison excludes the manifest's own `plan` field, since a plan cannot
-contain its own digest.
+contain its own digest. It makes one other exception: an image built by the
+[`images` hook](Plugins#letsgo-docker) runs a Dockerfile and cannot reproduce,
+so a different digest for a plugin image, and nothing else, is accepted and
+logged.
 
 ```
 $ letsgo apply release.plan
@@ -135,7 +138,7 @@ $ letsgo plan -yank v1.3.0 -out y.plan
 
   ~ gomod     retract v1.3.0            (commit on trunk)
   ~ tap       Formula/gambit.rb         -> v1.2.8
-  ~ tap       Formula/gambit@next.rb    -> v1.2.8
+  ~ tap       Formula/gambit-next.rb    -> v1.2.8
   ~ tap       Casks/gambit.rb           -> v1.2.8
   ~ release   v1.3.0                    mark yanked in notes
 

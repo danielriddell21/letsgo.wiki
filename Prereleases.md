@@ -23,10 +23,13 @@ the `rc` channel and `beta.3` is `beta`.
 ## What a prerelease publishes
 
 - **Homebrew.** A prerelease never writes the stable formula `foo`. Every
-  release — stable or not — writes `foo@next`, pointing at whichever is newer of
+  release — stable or not — writes `foo-next`, pointing at whichever is newer of
   the newest prerelease and the newest stable. So `brew install you/tap/foo` is
-  always the stable line and `foo@next` is always the bleeding edge, with no
-  moment where one silently becomes the other.
+  always the stable line and `foo-next` is always the bleeding edge, with no
+  moment where one silently becomes the other. It is named `foo-next` rather
+  than `foo@next` because Homebrew only reads `@` as a versioned formula when a
+  digit follows it: it would look for a class `Foo@next` and never load the
+  formula.
 - **Docker.** A prerelease pushes `<version>` and `<channel>`. A stable release
   pushes `<version>` and moves `<major>.<minor>`, `<major>`, `latest` and each
   channel tag **only if it is newer than what that tag already points at**. A

@@ -93,6 +93,63 @@ at all. A base named by tag works and warns — the digest it resolved to is
 recorded in the manifest either way, so the release always says what it actually
 built on.
 
+`image cmd` sets the arguments the image runs with, and `image expose` the
+ports it declares:
+
+```
+image cmd serve --addr :8080
+image expose 8080
+```
+
+### More than one image
+
+An image that differs only in how the same binary is set up is a named block.
+It is built the same reproducible way and pushed to the same repository, with
+its `suffix` appended to every tag the release pushes (`1.3.0-fixer`,
+`1.3-fixer`, `latest-fixer`, `rc-fixer`):
+
+```
+image ghcr.io/you/talos
+
+image fixer (
+    suffix -fixer
+    cmd    fix
+    base   gcr.io/distroless/static
+    expose 8080
+)
+```
+
+`suffix` is required and must be unique across everything the release pushes;
+`base`, `cmd` and `expose` are optional. A block inherits nothing from the
+release image except the repository, so `base`, `cmd`, `expose` and `plugin`
+cannot be block names.
+
+### Images from a Dockerfile
+
+An image that installs packages or copies in more than the binary needs a
+Dockerfile, and running one is not reproducible. That is a plugin's job: the
+`images` hook, answered by [`letsgo-docker`](Plugins#letsgo-docker). The plugin
+builds an OCI image layout; letsgo checks it, tags it and pushes it with its own
+credential. The plugin never sees a token.
+
+```
+image plugin
+plugin images letsgo-docker v0.7.1 sha256:…
+```
+
+`image plugin` says the release image itself comes from the plugin, so letsgo
+builds none of its own (and `image base`, `cmd` and `expose` are a plan Fail).
+Named blocks still build beside it. With no `image` directive at all, a pinned
+`letsgo-docker` may still supply the release image; with a plain `image`, it
+may only add suffixed ones.
+
+A plugin image is recorded in `letsgo.json` with `source: "plugin"`. `verify`
+checks its tag still resolves to that digest, but it cannot rebuild it, and
+[`apply`](Plan-Apply#what-apply-refuses) accepts a changed digest for it alone.
+
+`release --draft` holds every image back, as it does the tap, and `--snapshot`
+builds images and records them without pushing.
+
 ## SBOM
 
 Every release publishes a CycloneDX 1.6 document, `sbom.cdx.json`, describing the module graph the release was built from. It is written by hand rather than by a generator: the schema is small, the module graph is already known exactly, and the alternative is taking a dependency for a tool whose whole job is to say which dependencies a release has.
@@ -161,5 +218,6 @@ release, and every input and output.
 
 The same token authenticates the image push to `ghcr.io`, so there is no second
 credential to configure. A Homebrew tap is the exception: a workflow token
-cannot write to another repository at all, and needs a PAT or an App token
-instead, passed as `tap-token`.
+cannot write to another repository at all, and needs an App token instead. Pass
+`tap-app-id` and `tap-app-private-key` and the action mints one scoped to the
+tap alone, or pass a token you minted yourself as `tap-token`.

@@ -24,7 +24,7 @@ snap or a dozen package managers, use GoReleaser for that repo.
 | [Configuration](Configuration) | Zero config, `letsgo.mod`, and the derived defaults |
 | [Plan and apply](Plan-Apply) | A reviewable release plan, and an approval gate before publishing |
 | [Reproducibility](Reproducibility) | Why builds are deterministic, and how `verify` uses it |
-| [Publishing](Publishing) | `install.sh`, Homebrew taps, container images and the SBOM |
+| [Publishing](Publishing) | `install.sh`, Homebrew taps, container images (Dockerfile ones included) and the SBOM |
 | [Prereleases](Prereleases) | RC channels, `letsgo promote`, and `update --channel` |
 | [Monorepos](Monorepos) | Scoped tags for a module nested in a repository |
 | [What shipped](What-Shipped) | The manifest-diff section in release notes, and `letsgo diff` |
@@ -36,6 +36,7 @@ snap or a dozen package managers, use GoReleaser for that repo.
 | [Editor support](Editor-Support) | `letsgo lsp`, `--json` everywhere, and the VS Code extension |
 | [Global config](Global-Config) | `config.mod`: machine settings that can't change a release |
 | [GitHub Action](GitHub-Action) | Running letsgo on a runner, and why the version is pinned |
+| [Dashboard](Dashboard) | Watching releases you install: versions, retractions, vulnerabilities, what changed |
 | [Self-update](Self-update) | Verified self-update for any binary letsgo released |
 | [Migrating from GoReleaser](Migrating-from-GoReleaser) | What to delete, what to keep, what to expect |
 | [Design](Design) | The full rationale, including the alternatives rejected |
@@ -62,3 +63,5 @@ substituted archive. See [Publishing](Publishing).
 - [Releases](https://github.com/danielriddell21/letsgo/releases)
 - [letsgo-action](https://github.com/danielriddell21/letsgo-action)
 - [letsgo-plugins](https://github.com/danielriddell21/letsgo-plugins)
+- [letsgo-vscode](https://github.com/danielriddell21/letsgo-vscode)
+- [letsgo-dashboard](https://github.com/danielriddell21/letsgo-dashboard)

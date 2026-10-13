@@ -17,16 +17,17 @@ become two different closed sets on the first release that adds to one of them.
 
 | Request | What it gives |
 | --- | --- |
-| `publishDiagnostics` | parse and decode errors, on every change |
+| `publishDiagnostics` | parse and decode errors on every change; plan failures and warnings that point at a line, on save |
 | `formatting` | byte-for-byte what `letsgo fmt` produces |
 | `completion` | directive names, build targets, hooks, [feature](Features) names, first-party plugins |
-| `hover` | a directive's documentation |
+| `hover` | a directive's documentation; on a `plugin` line, whether that pin is installed and which targets it supports |
 | `documentSymbol` | an outline |
-| `codeAction` | update a plugin pin |
+| `codeAction` | fix a misspelt name ("did you mean"), update a plugin pin, install missing pinned plugins, move a legacy plugin config into `.letsgo/`, remove a machine-only directive that belongs in `config.mod` |
 
-Checks that point at a line — a `budget` naming a target that is not built, say —
-carry a `file:line:col` position, so they appear as squiggles on save rather than
-as text in a terminal.
+Checks that point at a line — a `budget` naming a target that is not built, or a
+failed `require` — carry a `file:line:col` position, so they appear as
+squiggles on save rather than as text in a terminal. Warnings with a position
+do the same, as warning-level diagnostics.
 
 It is a plain LSP server with no client-specific extensions: Neovim's built-in
 client gets diagnostics and completion from the same binary VS Code does.
@@ -51,7 +52,8 @@ it exits 1 on a parse error rather than emitting something it guessed at.
 
 ## Machine-readable output
 
-`--json` is available on `plan`, `verify`, `tag`, `features` and `plugin list`.
+`--json` is available on `plan`, `verify`, `tag`, `features`, `plugin list`,
+`diff` (as `--format json`) and `version`.
 Every one carries `schema`, and removing a field bumps it:
 
 ```json
@@ -114,9 +116,23 @@ The extension never runs `plan`, tasks or plugins, and starts the server with
 
 ### Older letsgo
 
-The extension checks `letsgo version` and switches off what a too-old binary
-lacks, naming them once rather than erroring repeatedly: the panel, Tag and
-Verify need 0.29.0, Install pinned plugins 0.29.0, language features 0.30.0, and
-Update pin 0.31.0. A dev build is assumed current.
+The extension asks the binary what it can do with `letsgo version --json` and
+switches off whatever a capability is missing for, naming those features once
+rather than erroring repeatedly. It keeps no table of which letsgo release
+added what. A binary that predates `version --json` (before 0.41.0), or fails
+to answer, is treated as having everything: guessing that a working binary is
+too old would only take features away.
+
+| feature | capability |
+| --- | --- |
+| module panel and status bar | `plan-json` |
+| Tag and Verify | `tag-json` |
+| Install pinned plugins | `plugin-install` |
+| language features | `lsp` |
+| Update pin | `update-pin` |
+| did-you-mean quick fix | `did-you-mean` |
+
+Tag next version pushes the tag through the same hardened git lookup letsgo
+uses, and reads the ref to push from `tag --json --yes` rather than guessing it.
 
 The extension publishes no releases and stores no tokens.

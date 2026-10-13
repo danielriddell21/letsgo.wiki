@@ -13,15 +13,16 @@ letsgo audit [<tag>]                   re-check published releases against today
 letsgo diff <from> [to] [--format text|md|json]  compare two releases: size, dependencies, API
 letsgo promote <rc-tag>                rebuild a prerelease as a stable release
 letsgo yank <tag> [--reason "..."]     retract a release, including the go.mod directive
-letsgo tag [--major|--minor|--patch|--pre|--json]  work out the next version and tag it
+letsgo tag [--major|--minor|--patch|--pre|--json] [--yes]  work out the next version and tag it
 letsgo update [--check]                update letsgo itself, verified against its manifest
 letsgo plugin install [<name>]         install a plugin, verified against its manifest (or every pin, with none)
 letsgo plugin list [--json]            the plugins this repository pins, and what is installed
+letsgo plugin dir                      print the directory plugins are installed in
 letsgo plugin prune                    remove store entries no pin in this repository references
 letsgo features [--json]               the feature catalogue: what can be disabled or required
 letsgo fmt [file|-]                    format letsgo.mod; - reads stdin, writes to stdout
 letsgo lsp [--restricted]              serve letsgo.mod over stdio JSON-RPC, for an editor
-letsgo version                         print the version (also --version)
+letsgo version [--json]                print the version (also --version); --json adds capabilities
 ```
 
 Run a command with `-h` for its options.
@@ -226,6 +227,29 @@ letsgo yank v1.2.3 --reason "publishes the wrong binary on darwin/arm64"
 Retracting the first release of a module leaves the formula alone — there is
 nothing to roll back to.
 
+## tag
+
+Works out the next version from conventional commits and, where the module has
+one, a diff of its exported API, then asks before creating an annotated tag.
+`--major`, `--minor` and `--patch` force a level; `--pre` proposes a
+prerelease — see [Prereleases](Prereleases).
+
+`--json` prints the proposal, including the full tag ref it would create
+(with the module's prefix in a [monorepo](Monorepos)), and creates nothing.
+`--json --yes` creates the tag and reports its ref, so a script or editor reads
+the ref rather than scraping prose. Either way a dirty worktree is refused
+before a tag is made.
+
+## version
+
+`letsgo version` prints the version. `--json` prints it with the capabilities
+this build offers, so an editor or CI step asks the binary what it can do
+instead of keeping a table of which release added what:
+
+```json
+{"schema": 1, "version": "v0.42.0", "capabilities": ["plan-json", "tag-json", "tag-ref", "plugin-install", "lsp", "update-pin", "did-you-mean"]}
+```
+
 ## update
 
 Updates letsgo itself, checking what it downloads against the release manifest:
@@ -260,6 +284,7 @@ letsgo plugin install                        # every pin in letsgo.mod
 letsgo plugin install letsgo-multi           # the latest release
 letsgo plugin install letsgo-multi@v0.2.0    # one exact version
 letsgo plugin list                           # what this repository pins, and what is installed
+letsgo plugin dir                            # where the store is, e.g. for a CI cache step
 letsgo plugin prune                          # drop store entries nothing here references
 ```
 
